@@ -4,7 +4,7 @@
 
 const LOCAL_BACKEND_URL = '/api/llm/chat/completions';
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
-const GEMINI_API_KEY = 'AIzaSyAD4URN7ASl5yuP8vmpbE_GaNYnU-RmuMM';
+const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY ?? '';
 
 // Detect if running locally
 const isLocalEnvironment = (): boolean => {
