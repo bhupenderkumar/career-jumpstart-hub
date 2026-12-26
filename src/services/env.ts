@@ -33,14 +33,10 @@ export const getUserEnvVarAsync = async (key: string): Promise<string | undefine
     return value;
   }
 
-  // Fallback to import.meta.env
-  const envValue = import.meta.env[key];
-  if (envValue) {
-    console.log(`✅ Found ${key} in import.meta.env`);
-  } else {
-    console.warn(`⚠️ ${key} not found in any storage`);
-  }
-  return envValue;
+  // No fallback to import.meta.env: looking a key up by name makes Vite copy
+  // every VITE_ variable, secrets included, into the public bundle.
+  console.warn(`⚠️ ${key} not found in storage`);
+  return undefined;
 };
 
 export const setUserEnvVar = (key: string, value: string) => {

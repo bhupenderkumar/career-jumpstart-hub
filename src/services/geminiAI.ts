@@ -2,9 +2,20 @@
 // Uses GitHub Enterprise Proxy for local development, Gemini API for production
 // The Vite proxy forwards /api/llm/* to http://localhost:9001/v1/*
 
+import { getUserEnvVarAsync } from './env';
+
 const LOCAL_BACKEND_URL = '/api/llm/chat/completions';
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY ?? '';
+
+// The key comes from the app's settings. Never read it from import.meta.env:
+// Vite would copy it into the public bundle.
+const getGeminiApiKey = async (): Promise<string> => {
+  const apiKey = await getUserEnvVarAsync('VITE_GEMINI_API_KEY');
+  if (!apiKey) {
+    throw new Error('Gemini API key is not set. Add it in the settings.');
+  }
+  return apiKey;
+};
 
 // Detect if running locally
 const isLocalEnvironment = (): boolean => {
@@ -169,7 +180,7 @@ const callGeminiAPI = async (prompt: string, model: string = 'gemini-1.5-flash')
   console.log(`📝 Prompt length: ${prompt.length} characters`);
   
   try {
-    const response = await fetch(`${GEMINI_API_URL}/${model}:generateContent?key=${GEMINI_API_KEY}`, {
+    const response = await fetch(`${GEMINI_API_URL}/${model}:generateContent?key=${await getGeminiApiKey()}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -979,7 +990,7 @@ export const validateApiKey = async (): Promise<boolean> => {
       return false;
     } else {
       // Test Gemini API connection
-      const response = await fetch(`${GEMINI_API_URL}/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+      const response = await fetch(`${GEMINI_API_URL}/gemini-1.5-flash:generateContent?key=${await getGeminiApiKey()}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
